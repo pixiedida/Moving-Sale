@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Moving Sale ✨</title>
+
+<style>
+:root{
+  --bg:#14162b;
+  --card:rgba(255,255,255,.08);
+  --text:#fff;
+  --muted:rgba(255,255,255,.7);
+  --accent:#7cf7c9;
+  --danger:#ff4f73;
+  --radius:18px;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:system-ui,-apple-system,Segoe UI,Roboto;
+  background:linear-gradient(135deg,#1e1f4b,#14162b);
+  color:var(--text);
+  padding:28px 18px 60px;
+}
+
+.wrap{max-width:1100px;margin:0 auto}
+
+header{
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+  background:var(--card);
+  padding:18px;
+  border-radius:var(--radius);
+}
+
+h1{margin:0 0 6px 0}
+.subtitle{margin:0;color:var(--muted);font-size:14px}
+
+.btn{
+  background:rgba(124,247,201,.15);
+  border:1px solid rgba(124,247,201,.3);
+  color:#fff;
+  padding:10px 14px;
+  border-radius:999px;
+  text-decoration:none;
+  font-size:14px;
+  cursor:pointer;
+}
+
+.grid{
+  margin-top:20px;
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  gap:16px;
+}
+
+.card{
+  background:var(--card);
+  border-radius:var(--radius);
+  overflow:hidden;
+  position:relative;
+  transition:.2s ease;
+}
+
+.card:hover{transform:translateY(-4px)}
+
+.photo{
+  height:200px;
+  position:relative;
+  overflow:hidden;
+  background:rgba(0,0,0,.3);
+  cursor:pointer;
+}
+
+.photo img{
+  width:100%;
+  height:100%;
+  object-fit:cover; /* fills full frame */
+  display:none;
+}
+
+.placeholder{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--muted);
+  font-size:13px;
+  text-align:center;
+  padding:10px;
+}
+
+.content{padding:14px}
+
+.name{margin:0 0 6px 0;font-size:16px}
+.price{color:var(--accent);font-weight:bold;margin-bottom:6px}
+.details{font-size:13px;color:var(--muted)}
+
+.controls{
+  margin-top:10px;
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.fileLabel,
+.soldBtn{
+  background:rgba(255,255,255,.08);
+  border:1px solid rgba(255,255,255,.15);
+  padding:8px 12px;
+  border-radius:999px;
+  font-size:13px;
+  cursor:pointer;
+}
+
+.fileLabel input{display:none}
+
+.soldBadge{
+  position:absolute;
+  top:12px;
+  right:12px;
+  background:var(--danger);
+  padding:6px 10px;
+  border-radius:999px;
+  font-weight:bold;
+  display:none;
+}
+
+.card.sold .soldBadge{display:block}
+.card.sold{opacity:.7}
+
+footer{
+  margin-top:25px;
+  text-align:center;
+  font-size:13px;
+  color:var(--muted);
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <h1>Moving Sale ✨</h1>
+    <p class="subtitle">Tap add photo. Click photo to view full screen. Mark sold when gone.</p>
+  </div>
+  <a class="btn" href="https://wa.me/447876029453?text=Hi%20Dee" target="_blank">
+    💬 WhatsApp Contact
+  </a>
+</header>
+
+<div class="grid" id="grid"></div>
+
+<footer>
+  Message me on WhatsApp with item name to reserve.
+</footer>
+
+</div>
+
+<script>
+const items = [
+  {id:"bed", name:"Ottoman side lift bed frame", price:99},
+  {id:"mattress", name:"Topaz Orthopaedic Mattress", price:100, details:"Less than a year used"},
+  {id:"piano", name:"Opus Pianino Piano", price:150},
+  {id:"tv", name:"Groundig TV (40GUB8762)", price:80},
+  {id:"chair", name:"Rocker X Gaming / Office Chair", price:80, details:"Black and red"},
+  {id:"desk", name:"Folding Home Office Desk", price:20},
+  {id:"printer", name:"HP Envy 4507 Printer", price:30},
+  {id:"storage", name:"Colourful Storage Unit (5 × 12L)", price:25},
+  {id:"tvstand", name:"Black Ikea TV Stand 35-3/8 inch", price:10},
+  {id:"curtain1", name:"Curtain 52” × 72” Yellow", price:10},
+  {id:"curtain2", name:"Curtain 46” × 90” Yellow", price:10},
+];
+
+const grid = document.getElementById("grid");
+
+function render(){
+  grid.innerHTML = items.map(item => `
+    <div class="card" data-id="${item.id}">
+      <div class="soldBadge">SOLD</div>
+
+      <div class="photo">
+        <img />
+        <div class="placeholder">Tap "Add Photo"</div>
+      </div>
+
+      <div class="content">
+        <div class="name">${item.name}</div>
+        <div class="price">£${item.price}</div>
+        ${item.details ? `<div class="details">${item.details}</div>` : ""}
+
+        <div class="controls">
+          <label class="fileLabel">
+            📷 Add Photo
+            <input type="file" accept="image/*">
+          </label>
+          <button class="soldBtn">Mark Sold</button>
+        </div>
+      </div>
+    </div>
+  `).join("");
+
+  document.querySelectorAll(".card").forEach(card => {
+    const img = card.querySelector("img");
+    const placeholder = card.querySelector(".placeholder");
+    const input = card.querySelector("input");
+    const photo = card.querySelector(".photo");
+    const soldBtn = card.querySelector(".soldBtn");
+
+    // Upload photo
+    input.addEventListener("change", () => {
+      const file = input.files[0];
+      if(!file) return;
+
+      const url = URL.createObjectURL(file);
+      img.src = url;
+      img.style.display = "block";
+      placeholder.style.display = "none";
+
+      // Click photo → open only image in new tab
+      photo.onclick = () => {
+        window.open(url, "_blank");
+      };
+    });
+
+    // Sold toggle
+    soldBtn.addEventListener("click", () => {
+      card.classList.toggle("sold");
+      soldBtn.textContent = card.classList.contains("sold") ? "Undo Sold" : "Mark Sold";
+    });
+  });
+}
+
+render();
+</script>
+
+</body>
+</html>
